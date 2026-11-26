@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reto Digital - Cultura Digital</title>
+<style>
+:root{
+  --ink:#172554;--muted:#64748b;--blue:#2563eb;--purple:#7c3aed;
+  --green:#16a34a;--red:#dc2626;--yellow:#f59e0b;--paper:#ffffff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);background:linear-gradient(135deg,#dbeafe 0%,#ede9fe 50%,#fef3c7 100%);
+  display:flex;align-items:center;justify-content:center;padding:18px;
+}
+.app{width:min(850px,100%);background:rgba(255,255,255,.96);border-radius:28px;
+  box-shadow:0 18px 55px rgba(30,41,59,.16);overflow:hidden}
+header{padding:22px 26px;background:linear-gradient(100deg,#2563eb,#7c3aed);color:white}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{font-size:2.4rem;background:rgba(255,255,255,.18);width:58px;height:58px;
+  display:grid;place-items:center;border-radius:18px}
+h1{font-size:clamp(1.5rem,4vw,2.15rem);margin:0;line-height:1.1}
+header p{margin:6px 0 0;opacity:.92;font-size:.95rem}
+main{padding:clamp(18px,4vw,34px)}
+.screen{display:none}.screen.active{display:block}
+.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6d28d9}
+h2{font-size:clamp(1.35rem,3.5vw,1.9rem);margin:8px 0 12px}
+.intro{color:var(--muted);line-height:1.6}
+.name-field{margin:20px 0}
+.name-field label{display:block;font-weight:800;margin-bottom:8px}
+.name-field input{width:100%;max-width:520px;padding:14px 15px;border:2px solid #cbd5e1;
+  border-radius:12px;font:inherit;color:var(--ink);background:white}
+.name-field input:focus{outline:3px solid #c7d2fe;border-color:#6366f1}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.rule{background:#f1f5f9;padding:14px;border-radius:16px;font-weight:650}
+.rule span{display:block;font-size:1.6rem;margin-bottom:5px}
+.primary,.secondary,.answer{
+  border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:15px;transition:.15s;
+}
+.primary{background:linear-gradient(100deg,#2563eb,#7c3aed);color:white;padding:15px 24px;
+  font-size:1.05rem;box-shadow:0 7px 0 #4338ca}
+.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.primary:active{transform:translateY(4px);box-shadow:0 3px 0 #4338ca}
+.secondary{background:#e2e8f0;color:#334155;padding:12px 18px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.pill{background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:8px 13px;font-weight:800;font-size:.9rem}
+.lives{font-size:1.25rem;letter-spacing:3px}
+.progress-wrap{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:12px 0 24px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#06b6d4);border-radius:99px;transition:width .3s}
+.question-card{background:#f8fafc;border:2px solid #e2e8f0;border-radius:22px;padding:clamp(18px,4vw,28px)}
+.topic{display:inline-block;background:#ede9fe;color:#6d28d9;padding:6px 11px;border-radius:99px;
+  font-size:.8rem;font-weight:800;margin-bottom:12px}
+.question{font-size:clamp(1.25rem,3.4vw,1.7rem);font-weight:850;line-height:1.3;margin:0 0 20px}
+.answers{display:grid;gap:11px}
+.answer{width:100%;text-align:left;background:white;border:2px solid #cbd5e1;padding:15px 16px;
+  color:#1e293b;display:flex;align-items:center;gap:12px;font-size:1rem;min-height:58px}
+.answer:hover:not(:disabled){border-color:#818cf8;background:#eef2ff;transform:translateX(3px)}
+.letter{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:10px;
+  background:#e0e7ff;color:#3730a3;font-weight:900}
+.answer:disabled{cursor:default;opacity:1}
+.answer.correct{border-color:#16a34a;background:#dcfce7;color:#166534}
+.answer.wrong{border-color:#dc2626;background:#fee2e2;color:#991b1b}
+.feedback{display:none;margin-top:16px;border-radius:16px;padding:15px;line-height:1.5;font-weight:650}
+.feedback.show{display:block}
+.feedback.good{background:#dcfce7;color:#166534}
+.feedback.bad{background:#fee2e2;color:#991b1b}
+.feedback strong{display:block;font-size:1.1rem;margin-bottom:3px}
+.actions{display:flex;justify-content:flex-end;margin-top:17px}
+.actions .primary{box-shadow:0 5px 0 #4338ca}
+.center{text-align:center}
+.big-emoji{font-size:4rem;margin:8px 0}
+.score{font-size:clamp(3rem,10vw,5rem);font-weight:950;line-height:1;color:#4f46e5;margin:10px 0}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}
+.stat{background:#f1f5f9;border-radius:17px;padding:16px}
+.stat b{display:block;font-size:1.7rem}
+.stat span{color:var(--muted);font-size:.9rem}
+.result-message{background:#eff6ff;border-radius:17px;padding:16px;line-height:1.55;margin:16px 0}
+.small{font-size:.86rem;color:var(--muted)}
+footer{text-align:center;padding:0 18px 20px;color:#64748b;font-size:.8rem}
+button:focus-visible{outline:4px solid #fbbf24;outline-offset:3px}
+@media(max-width:520px){body{padding:8px}.app{border-radius:20px}header{padding:18px}main{padding:18px}.result-grid{gap:8px}.stat{padding:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <div class="logo">🎮</div>
+    <div><h1>RETO DIGITAL</h1><p>¡Demuestra lo que sabes de Cultura Digital!</p></div>
+  </div>
+</header>
+<main>
+  <section id="start" class="screen active">
+    <div class="eyebrow">Misión de aprendizaje</div>
+    <h2>¿Estás listo para el reto?</h2>
+    <p class="intro">Responde preguntas rápidas sobre el mundo digital. Lee con calma, elige una respuesta y descubre si acertaste. ¡Cada pregunta te acerca a la meta!</p>
+    <div class="rules">
+      <div class="rule"><span>🧠</span>Preguntas sencillas</div>
+      <div class="rule"><span>⭐</span>10 puntos por acierto</div>
+      <div class="rule"><span>❤️</span>3 vidas disponibles</div>
+      <div class="rule"><span>💡</span>Aprende con cada respuesta</div>
+    </div>
+    <p class="intro"><b>Consejo:</b> No te apresures. Lee las tres opciones y selecciona la que consideres correcta.</p>
+    <div class="name-field">
+      <label for="studentName">Escribe tu nombre completo para comenzar:</label>
+      <input type="text" id="studentName" maxlength="80" autocomplete="name"
+             placeholder="Nombre y apellidos" required>
+      <p class="small" id="nameError" role="alert" style="display:none;color:#dc2626">
+        Escribe tu nombre antes de iniciar el reto.
+      </p>
+      <p class="small" id="attemptMessage" role="status">
+        Solo se permite un intento por nombre en este dispositivo y navegador.
+      </p>
+    </div>
+    <button class="primary" id="startBtn">¡COMENZAR! 🚀</button>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="topline">
+      <span class="pill" id="counter">Pregunta 1 de 15</span>
+      <span class="pill" id="points">⭐ 0 puntos</span>
+      <span class="lives" id="lives" aria-label="3 vidas">❤️❤️❤️</span>
+    </div>
+    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+    <div class="question-card">
+      <span class="topic" id="topic">Ciudadanía digital</span>
+      <p class="question" id="question">Pregunta</p>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="actions"><button class="primary" id="nextBtn" style="display:none">CONTINUAR ➜</button></div>
+    </div>
+    <p class="small center">¡Tú puedes! Una pregunta a la vez. 🌟</p>
+  </section>
+
+  <section id="result" class="screen center">
+    <div class="big-emoji" id="resultEmoji">🏆</div>
+    <div class="eyebrow">Misión terminada</div>
+    <p id="resultStudent" style="font-size:1.15rem;font-weight:800;margin:8px 0"></p>
+    <h2 id="resultTitle">¡Buen trabajo!</h2>
+    <div class="score" id="finalScore">100</div>
+    <div class="small">CALIFICACIÓN SOBRE 100</div>
+    <div class="result-grid">
+      <div class="stat"><b id="correctCount">0</b><span>Respuestas correctas</span></div>
+      <div class="stat"><b id="wrongCount">0</b><span>Respuestas incorrectas</span></div>
+    </div>
+    <div class="result-message" id="resultMessage"></div>
+    <button class="primary" id="restartBtn">🔄 JUGAR OTRA VEZ</button>
+  </section>
+</main>
+<footer>Cultura Digital · Primer año de preparatoria</footer>
+</div>
+<script>
+const questions = [
+ {topic:"Ciudadanía digital",q:"¿Qué significa ser un buen ciudadano digital?",a:["Usar internet con respeto y responsabilidad","Publicar todo lo que hacemos","Insultar a quien piensa diferente"],c:0,why:"La ciudadanía digital consiste en participar en internet de forma responsable, segura y respetuosa."},
+ {topic:"Ciudadanía digital",q:"Ves una noticia sorprendente en redes sociales. ¿Qué debes hacer antes de compartirla?",a:["Compartirla rápidamente","Verificar si es verdadera","Cambiarle el título"],c:1,why:"Un buen ciudadano digital evita difundir noticias falsas y verifica la información."},
+ {topic:"Ciudadanía digital",q:"¿Cuál de estas acciones es un ejemplo de respeto en internet?",a:["Burlarse de un compañero","Compartir sus datos sin permiso","Respetar las opiniones de los demás"],c:2,why:"Respetar opiniones y derechos de otras personas es parte de la ciudadanía digital."},
+ {topic:"Identidad digital",q:"¿Qué es la identidad digital?",a:["La imagen e información que nos representa en internet","Una identificación de la escuela","La contraseña del celular"],c:0,why:"Se forma con nuestros datos, fotografías, publicaciones, comentarios y actividades en internet."},
+ {topic:"Identidad digital",q:"¿Cuál de estos datos puede formar parte de tu identidad digital?",a:["Solo tu estatura","Tus publicaciones y fotografías","El color de las paredes de tu casa"],c:1,why:"Las fotografías, publicaciones, comentarios y cuentas forman parte de nuestra identidad digital."},
+ {topic:"Identidad digital",q:"¿Qué es recomendable hacer para cuidar tu identidad digital?",a:["Aceptar a todas las personas desconocidas","Publicar tu dirección","Configurar la privacidad de tus cuentas"],c:2,why:"Configurar la privacidad y pensar antes de publicar ayuda a proteger nuestra información."},
+ {topic:"Credenciales de acceso",q:"¿Para qué sirven las credenciales de acceso?",a:["Para decorar una cuenta","Para comprobar que podemos entrar a una cuenta o sistema","Para aumentar el volumen del celular"],c:1,why:"Las credenciales permiten identificar y comprobar que una persona está autorizada para ingresar."},
+ {topic:"Credenciales de acceso",q:"¿Cuál es la función de una contraseña?",a:["Comprobar que tenemos autorización para entrar","Compartir nuestra cuenta con todos","Mostrar nuestro nombre públicamente"],c:0,why:"La contraseña es una combinación secreta que ayuda a proteger el acceso a una cuenta."},
+ {topic:"Credenciales de acceso",q:"¿En dónde se utiliza comúnmente un NIP?",a:["En una fotografía","En un video musical","En un cajero automático"],c:2,why:"El NIP es una clave numérica que se usa, por ejemplo, en cajeros y tarjetas bancarias."},
+ {topic:"Credenciales de acceso",q:"Desbloqueas tu celular colocando tu dedo en el sensor. ¿Qué tipo de acceso utilizas?",a:["Usuario y contraseña","Credencial biométrica","NIP"],c:1,why:"La huella digital es una característica física utilizada para verificar nuestra identidad."},
+ {topic:"Plataformas digitales",q:"¿Qué es una plataforma digital?",a:["Un espacio o servicio tecnológico para realizar actividades por internet","Un mueble para colocar la computadora","Un aparato que funciona sin electricidad"],c:0,why:"Las plataformas digitales permiten comunicarnos, estudiar, comprar, trabajar o entretenernos."},
+ {topic:"Plataformas digitales",q:"¿Cuál es un ejemplo de plataforma educativa?",a:["Netflix","Google Classroom","Mercado Libre"],c:1,why:"Google Classroom facilita el aprendizaje, la entrega de tareas y la consulta de materiales."},
+ {topic:"Plataformas digitales",q:"¿Qué tipo de plataforma es Mercado Libre?",a:["Red social","Plataforma de navegación","Comercio electrónico"],c:2,why:"Las plataformas de comercio electrónico permiten comprar y vender productos por internet."},
+ {topic:"Contaminación digital",q:"¿Qué es la contaminación digital?",a:["El impacto ambiental causado por tecnologías y actividades digitales","El ruido de una televisión","Una falla en la conexión a internet"],c:0,why:"La tecnología consume energía, requiere fabricar dispositivos y puede generar residuos electrónicos."},
+ {topic:"Contaminación digital",q:"¿Qué puede pasar si tiramos una batería o un celular en la basura común?",a:["Se convierte en alimento para plantas","Puede contaminar el suelo y el agua","Desaparece sin causar daño"],c:1,why:"Los componentes electrónicos pueden liberar sustancias peligrosas si no se desechan correctamente."},
+ {topic:"Tecnología sustentable",q:"Tu celular todavía funciona bien. ¿Qué acción ayuda al medioambiente?",a:["Cambiarlo cada mes","Tirarlo a la basura","Seguir utilizándolo y cuidarlo"],c:2,why:"Evitar reemplazar dispositivos que funcionan reduce los residuos electrónicos."},
+ {topic:"Tecnología sustentable",q:"¿Cuál es un beneficio ambiental de usar documentos digitales en lugar de imprimir todo?",a:["Reducir el consumo de papel","Aumentar la basura electrónica","Gastar más tinta"],c:0,why:"Los documentos digitales pueden disminuir el uso de papel cuando evitan impresiones innecesarias."},
+ {topic:"Tecnología sustentable",q:"¿Qué tecnología puede ayudar a ahorrar agua en los cultivos?",a:["Un videojuego","Sensores y sistemas de riego inteligentes","Una red social"],c:1,why:"Los sensores y el riego inteligente permiten utilizar solamente el agua necesaria."}
+];
+
+let order=[],index=0,score=0,correct=0,wrong=0,lives=3,locked=false;
+let studentName="";
+const ATTEMPTS_STORAGE_KEY="retoDigital_attempts_v1";
+const $=id=>document.getElementById(id);
+
+function normalizeStudentName(name){
+ return name.trim().toLocaleLowerCase("es-MX").replace(/\\s+/g," ");
+}
+function getAttemptRecords(){
+ try{
+  const saved=localStorage.getItem(ATTEMPTS_STORAGE_KEY);
+  return saved ? JSON.parse(saved) : {};
+ }catch(error){
+  return {};
+ }
+}
+function hasAlreadyPlayed(name){
+ const key=normalizeStudentName(name);
+ return Boolean(getAttemptRecords()[key]);
+}
+function updateStartAvailability(){
+ const name=$("studentName").value.trim();
+ const used=name && hasAlreadyPlayed(name);
+ $("startBtn").disabled=Boolean(used);
+ $("startBtn").style.opacity=used?".55":"1";
+ $("startBtn").style.cursor=used?"not-allowed":"pointer";
+ $("attemptMessage").textContent=used
+  ?"Este nombre ya realizó su intento en este dispositivo y navegador. No puede volver a iniciar."
+  :"Solo se permite un intento por nombre en este dispositivo y navegador.";
+ $("attemptMessage").style.color=used?"#dc2626":"";
+}
+function registerAttempt(name){
+ const records=getAttemptRecords();
+ records[normalizeStudentName(name)]={
+  name:name.trim(),
+  startedAt:new Date().toISOString()
+ };
+ try{
+  localStorage.setItem(ATTEMPTS_STORAGE_KEY,JSON.stringify(records));
+ }catch(error){
+  $("nameError").textContent="No fue posible registrar el intento en este navegador. Activa el almacenamiento del sitio e inténtalo nuevamente.";
+  $("nameError").style.display="block";
+  return false;
+ }
+ return true;
+}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function shuffle(arr){return arr.map(v=>({v,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).map(x=>x.v)}
+function startGame(){
+ studentName=$("studentName").value.trim();
+ if(!studentName){
+  $("nameError").textContent="Escribe tu nombre antes de iniciar el reto.";
+  $("nameError").style.display="block";
+  $("studentName").focus();
+  return;
+ }
+ if(hasAlreadyPlayed(studentName)){
+  $("nameError").textContent="Este nombre ya realizó su intento en este dispositivo y navegador. No se permite iniciar nuevamente.";
+  $("nameError").style.display="block";
+  updateStartAvailability();
+  return;
+ }
+ $("nameError").style.display="none";
+ // El intento se registra al comenzar, aunque el alumno cierre la página antes de terminar.
+ if(!registerAttempt(studentName))return;
+ updateStartAvailability();
+ $("resultStudent").textContent="Alumno(a): "+studentName;
+ order=shuffle(questions);index=0;score=0;correct=0;wrong=0;lives=3;locked=false;
+ showScreen("game");renderQuestion();
+}
+function renderQuestion(){
+ locked=false;
+ const item=order[index];
+ $("counter").textContent=`Pregunta ${index+1} de ${order.length}`;
+ $("points").textContent=`⭐ ${score} puntos`;
+ $("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+ $("progress").style.width=`${(index/order.length)*100}%`;
+ $("topic").textContent=item.topic;
+ $("question").textContent=item.q;
+ $("feedback").className="feedback";
+ $("feedback").innerHTML="";
+ $("nextBtn").style.display="none";
+ const options=item.a.map((text,i)=>({text,correct:i===item.c}));
+ const mixed=shuffle(options);
+ $("answers").innerHTML="";
+ mixed.forEach((option,i)=>{
+  const btn=document.createElement("button");
+  btn.className="answer";
+  const letter=document.createElement("span");letter.className="letter";letter.textContent=String.fromCharCode(65+i);
+  const label=document.createElement("span");label.textContent=option.text;
+  btn.append(letter,label);btn.addEventListener("click",()=>chooseAnswer(btn,option.correct,item));
+  $("answers").appendChild(btn);
+ });
+}
+function chooseAnswer(btn,isCorrect,item){
+ if(locked)return;locked=true;
+ const buttons=[...$("answers").querySelectorAll("button")];
+ buttons.forEach(b=>b.disabled=true);
+ if(isCorrect){
+  score+=10;correct++;btn.classList.add("correct");
+  $("feedback").className="feedback show good";
+  $("feedback").innerHTML="<strong>🎉 ¡Correcto! +10 puntos</strong>"+item.why;
+ }else{
+  wrong++;lives--;btn.classList.add("wrong");
+  const correctText=item.a[item.c];
+  $("feedback").className="feedback show bad";
+  $("feedback").innerHTML="<strong>💡 ¡Buen intento!</strong>La respuesta correcta es: <b>"+correctText+"</b>.<br>"+item.why;
+  buttons.forEach(b=>{if(b.textContent.slice(1).trim()===correctText)b.classList.add("correct")});
+ }
+ $("points").textContent=`⭐ ${score} puntos`;
+ $("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+ $("nextBtn").textContent=(lives===0||index===order.length-1)?"VER RESULTADO 🏆":"SIGUIENTE ➜";
+ $("nextBtn").style.display="inline-block";
+}
+function nextQuestion(){
+ if(lives===0||index===order.length-1){finishGame();return}
+ index++;renderQuestion();
+}
+function finishGame(){
+ const total=order.length;
+ const grade=Math.round((correct/total)*100);
+ $("progress").style.width="100%";
+ $("finalScore").textContent=grade;
+ $("correctCount").textContent=correct;
+ $("wrongCount").textContent=wrong;
+ let emoji,title,message;
+ if(grade>=90){emoji="🏆";title="¡Excelente trabajo!";message="¡Eres una estrella digital! Comprendiste muy bien los temas. Sigue utilizando la tecnología con responsabilidad."}
+ else if(grade>=70){emoji="🌟";title="¡Muy bien!";message="Tienes buenos conocimientos. Repasa las preguntas donde tuviste dudas y vuelve a intentarlo para mejorar."}
+ else if(grade>=50){emoji="💪";title="¡Vas avanzando!";message="Ya tienes algunos conocimientos. Lee nuevamente el material y juega otra vez. ¡Puedes lograrlo!"}
+ else{emoji="🚀";title="¡A seguir practicando!";message="No te desanimes. Este juego es para aprender. Repasa los temas y vuelve a intentarlo; cada intento te ayudará a mejorar."}
+ if(lives===0)message+=" Se terminaron tus vidas, pero puedes volver a jugar.";
+ $("resultEmoji").textContent=emoji;
+ $("resultStudent").textContent="Alumno(a): "+studentName;
+ $("resultTitle").textContent=title;
+ $("resultMessage").textContent=message;
+ showScreen("result");
+}
+$("startBtn").addEventListener("click",startGame);
+$("studentName").addEventListener("input",()=>{
+ $("nameError").style.display="none";
+ updateStartAvailability();
+});
+$("nextBtn").addEventListener("click",nextQuestion);
+updateStartAvailability();
+$("restartBtn").addEventListener("click",()=>{
+ $("studentName").value=studentName;
+ $("nameError").textContent="Este nombre ya realizó su intento en este dispositivo y navegador. No se permite iniciar nuevamente.";
+ $("nameError").style.display="block";
+ showScreen("start");
+ updateStartAvailability();
+});
+</script>
+</body>
+</html>
